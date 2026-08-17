@@ -3,7 +3,9 @@ package utils
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"syscall"
 
 	"github.com/mitchellh/go-ps"
 )
@@ -63,4 +65,19 @@ func ExpandArgs(args []string) []string {
 		replacedArgs[i] = os.ExpandEnv(v)
 	}
 	return replacedArgs
+}
+
+func RunCommand(command Command) error {
+	if command.Name == "" {
+		return nil
+	}
+
+	exePath, err := BuildExePath(command.Name, command.Path)
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exePath, ExpandArgs(command.Args)...)
+	cmd.Dir = filepath.Dir(exePath)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	return cmd.Run()
 }

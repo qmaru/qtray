@@ -8,7 +8,7 @@ import (
 	"github.com/getlantern/systray"
 )
 
-type Process struct {
+type Command struct {
 	Name string   `json:"name"`
 	Path string   `json:"path"`
 	Args []string `json:"args"`
@@ -20,11 +20,22 @@ type Open struct {
 	Target  string `json:"target"`
 }
 
+type Commands struct {
+	Check Command `json:"check"`
+	Start Command `json:"start"`
+	Stop  Command `json:"stop"`
+}
+
+type Menus struct {
+	Open Open `json:"open"`
+}
+
 type Config struct {
-	Title   string  `json:"title"`
-	Process Process `json:"process"`
-	Admin   bool    `json:"admin"`
-	Open    Open    `json:"open"`
+	Title    string   `json:"title"`
+	Icon     string   `json:"icon"`
+	Commands Commands `json:"commands"`
+	Menus    Menus    `json:"menus"`
+	Admin    bool     `json:"admin"`
 }
 
 func LoadConfig(c string) (*Config, error) {

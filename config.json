@@ -1,14 +1,29 @@
 {
     "title": "",
-    "process": {
-        "name": "",
-        "path": ".",
-        "args": []
+    "icon": "",
+    "commands": {
+        "check": {
+            "name": "",
+            "path": "",
+            "args": []
+        },
+        "start": {
+            "name": "",
+            "path": ".",
+            "args": []
+        },
+        "stop": {
+            "name": "",
+            "path": "",
+            "args": []
+        }
     },
-    "open": {
-        "title": "dashboard",
-        "tooltip": "open Dashboard",
-        "target": "http://localhost"
+    "menus": {
+        "open": {
+            "title": "",
+            "tooltip": "",
+            "target": ""
+        }
     },
     "admin": false
 }
