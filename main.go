@@ -136,6 +136,12 @@ func onReady() {
 		}
 		systray.Quit()
 	}()
+
+	title := config.Title
+	if title == "" {
+		title = "service"
+	}
+	tray.ShowMsgBox(fmt.Sprintf("%s started successfully", title), helper.WIN_MB_OK)
 }
 
 func onExit() {
