@@ -1,7 +1,7 @@
 package helper
 
 type TrayHelper interface {
-	AutoElevateSelf()
+	AutoElevateSelf() error
 	IsAdmin() bool
 	ShowMsgBox(msg string, btnType uint) int
 }

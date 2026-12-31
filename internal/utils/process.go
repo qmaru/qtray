@@ -1,39 +1,14 @@
 package utils
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"syscall"
-
-	"github.com/mitchellh/go-ps"
+	"time"
 )
-
-func IsProcessRunning(name string) bool {
-	processes, err := ps.Processes()
-	if err != nil {
-		return false
-	}
-
-	for _, p := range processes {
-		executable := p.Executable()
-
-		if executable == name {
-			return true
-		}
-
-		if filepath.Base(executable) == name {
-			return true
-		}
-
-		if filepath.Base(executable) == filepath.Base(name) {
-			return true
-		}
-	}
-
-	return false
-}
 
 func BuildExePath(name, path string) (string, error) {
 	var exePath string
@@ -67,17 +42,28 @@ func ExpandArgs(args []string) []string {
 	return replacedArgs
 }
 
-func RunCommand(command Command) error {
-	if command.Name == "" {
-		return nil
-	}
-
+func NewCommand(ctx context.Context, command Command) (*exec.Cmd, error) {
 	exePath, err := BuildExePath(command.Name, command.Path)
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.CommandContext(ctx, exePath, ExpandArgs(command.Args)...)
+	cmd.Dir = filepath.Dir(exePath)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	return cmd, nil
+}
+
+// RunCommand is for the short-lived check and stop commands only.
+func RunCommand(ctx context.Context, command Command) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	cmd, err := NewCommand(ctx, command)
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command(exePath, ExpandArgs(command.Args)...)
-	cmd.Dir = filepath.Dir(exePath)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	return cmd.Run()
+	err = cmd.Run()
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
 }

@@ -24,17 +24,7 @@ type WindowsTrayHelper struct{}
 var _ TrayHelper = (*WindowsTrayHelper)(nil)
 
 func (t *WindowsTrayHelper) IsAdmin() bool {
-	token := windows.GetCurrentProcessToken()
-	defer token.Close()
-	adminSID, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
-	if err != nil {
-		return false
-	}
-	isMember, err := token.IsMember(adminSID)
-	if err != nil {
-		return false
-	}
-	return isMember
+	return windows.GetCurrentProcessToken().IsElevated()
 }
 
 func (t *WindowsTrayHelper) ShowMsgBox(msg string, btnType uint) int {
@@ -50,15 +40,19 @@ func (t *WindowsTrayHelper) ShowMsgBox(msg string, btnType uint) int {
 	return int(ret)
 }
 
-func (t *WindowsTrayHelper) AutoElevateSelf() {
-	exe, err := syscall.UTF16PtrFromString(os.Args[0])
+func (t *WindowsTrayHelper) AutoElevateSelf() error {
+	exe, err := os.Executable()
 	if err != nil {
-		return
+		return err
 	}
-	verbPtr, _ := syscall.UTF16PtrFromString("runas")
-	modShell32 := syscall.NewLazyDLL("shell32.dll")
-	procShellExec := modShell32.NewProc("ShellExecuteW")
-	_, _, _ = procShellExec.Call(0, uintptr(unsafe.Pointer(verbPtr)), uintptr(unsafe.Pointer(exe)), 0, 0, 1)
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	verb, _ := windows.UTF16PtrFromString("runas")
+	file, _ := windows.UTF16PtrFromString(exe)
+	cwd, _ := windows.UTF16PtrFromString(dir)
+	return windows.ShellExecute(0, verb, file, nil, cwd, windows.SW_SHOWNORMAL)
 }
 
 func NewTray() *WindowsTrayHelper {

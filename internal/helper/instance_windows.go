@@ -21,12 +21,12 @@ func AcquireInstanceLock(name string) (*InstanceLock, error) {
 	}
 
 	handle, err := windows.CreateMutex(nil, false, namePtr)
-	if err != nil {
-		return nil, err
-	}
-	if windows.GetLastError() == windows.ERROR_ALREADY_EXISTS {
+	if err == windows.ERROR_ALREADY_EXISTS {
 		windows.CloseHandle(handle)
 		return nil, fmt.Errorf("another qtray instance is already running")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("cannot acquire qtray instance lock: %w", err)
 	}
 	return &InstanceLock{handle: handle}, nil
 }

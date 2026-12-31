@@ -4,7 +4,6 @@ go 1.27
 
 require (
 	github.com/getlantern/systray v1.2.2
-	github.com/mitchellh/go-ps v1.0.0
 	golang.org/x/sys v0.51.0
 )
 
